@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TikTok Downloader & Tools - Yuss Xy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #121212;
+            --bg-deep: #0a0a0a;
+            --card-light: #e5e5e5;
+            --card-surface: #1e1e1e;
+            --text-on-light: #1f2937;
+            --text-on-dark: #f3f4f6;
+            --text-muted: #9ca3af;
+            --accent: #ef4444;
+            --radius-box: 24px;
+        }
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+            scroll-behavior: smooth;
+        }
+        body {
+            background: var(--bg-deep);
+            color: var(--text-on-dark);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow: hidden;
+        }
+        .app-frame {
+            width: 100%; max-width: 480px; height: 100vh;
+            background: var(--bg-main);
+            position: relative; display: flex; flex-direction: column;
+            overflow: hidden; box-shadow: 0 0 50px rgba(0,0,0,0.8);
+        }
+        @media(min-width: 500px) {
+            body { align-items: center; }
+            .app-frame { height: 95vh; border-radius: 35px; border: 4px solid #333; }
+        }
+        .header-area {
+            padding: 30px 24px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .btn-icon {
+            width: 42px; height: 42px; border-radius: 12px;
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-on-dark); display: flex; align-items: center; justify-content: center;
+            font-size: 20px; cursor: pointer; transition: 0.2s; position: relative;
+        }
+        .btn-icon:active { transform: scale(0.95); background: rgba(255,255,255,0.1); }
+        .content-area {
+            flex: 1; overflow-y: auto; padding: 0 24px 100px;
+            scrollbar-width: none;
+        }
+        .content-area::-webkit-scrollbar { display: none; }
+        .profile-section {
+            display: flex; align-items: center; gap: 15px; margin-bottom: 15px;
+        }
+        .p-img {
+            width: 55px; height: 55px; border-radius: 50%; border: 2px solid var(--text-on-dark);
+            object-fit: cover;
+            background: #2d2d2d;
+        }
+        .p-info h2 { font-size: 18px; font-weight: 700; color: var(--text-on-dark); margin-bottom: 2px; }
+        .p-info p { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 5px; }
+        .status-dot { width: 8px; height: 8px; background: #10b981; border-radius: 50%; box-shadow: 0 0 8px #10b981; }
+        .social-bar {
+            margin-top: 8px; display: flex; gap: 10px;
+        }
+        .soc-icon {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: rgba(255,255,255,0.1); color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; text-decoration: none; transition: 0.2s;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .soc-icon:active { transform: scale(0.9); background: var(--accent); border-color: var(--accent); }
+        .marquee-container {
+            background: #1e1e1e; border-radius: 8px; overflow: hidden; white-space: nowrap;
+            padding: 8px 0; margin-bottom: 25px; border-left: 3px solid var(--accent); margin-top: 10px;
+        }
+        .marquee-text {
+            display: inline-block; padding-left: 100%; animation: marquee 15s linear infinite;
+            font-size: 11px; color: var(--text-muted); font-family: monospace;
+        }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+        .menu-title { 
+            font-size: 14px; font-weight: 700; margin-bottom: 15px; 
+            color: var(--text-on-dark); letter-spacing: 0.5px; 
+            text-transform: uppercase; opacity: 0.8;
+        }
+        .tab-bar {
+            display: flex; gap: 10px; margin-bottom: 20px; background: var(--card-surface); padding: 6px; border-radius: 50px;
+        }
+        .tab {
+            flex: 1; text-align: center; padding: 10px 0; border-radius: 40px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; background: transparent; color: var(--text-muted);
+        }
+        .tab.active {
+            background: var(--accent); color: white;
+        }
+        .form-card {
+            background: var(--card-surface);
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .input-group {
+            margin-bottom: 16px;
+        }
+        .input-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+        }
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 14px 16px;
+            background: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 16px;
+            color: white;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        .input-group input:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .btn-primary {
+            width: 100%; padding: 14px;
+            background: linear-gradient(90deg,#ef4444,#dc2626);
+            border: none; border-radius: 16px;
+            color: white; font-weight: 700; font-size: 16px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            cursor: pointer; transition: transform 0.1s;
+            margin-top: 8px;
+        }
+        .btn-primary:active { transform: scale(0.97); }
+        .btn-secondary {
+            background: #2a2a2a;
+            border: 1px solid #444;
+            color: #fff;
+        }
+        .result-card {
+            background: var(--card-surface);
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .video-preview {
+            width: 100%; border-radius: 16px; margin-bottom: 15px;
+        }
+        .video-info p { font-size: 12px; margin: 8px 0; color: var(--text-muted); }
+        .download-buttons {
+            display: flex; gap: 12px; margin-top: 15px; flex-wrap: wrap;
+        }
+        .download-btn {
+            flex: 1; padding: 10px; background: #10b981; border-radius: 16px; text-align: center; font-size: 13px; font-weight: 600; text-decoration: none; color: white; display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .search-result-item, .hashtag-item {
+            background: #2a2a2a; border-radius: 16px; padding: 12px; margin-bottom: 12px; display: flex; gap: 12px; align-items: center;
+        }
+        .search-thumb {
+            width: 80px; height: 140px; object-fit: cover; border-radius: 12px;
+        }
+        .search-info { flex: 1; }
+        .search-info h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .search-stats { font-size: 10px; color: var(--text-muted); display: flex; gap: 10px; margin-top: 6px; }
+        .btn-small {
+            background: var(--accent); border: none; padding: 6px 12px; border-radius: 20px; color: white; font-size: 10px; cursor: pointer; margin-top: 8px;
+        }
+        .hashtag-card {
+            background: #2a2a2a; border-radius: 16px; padding: 12px; margin-bottom: 12px;
+        }
+        .hashtag-name { font-size: 16px; font-weight: 700; color: var(--accent); }
+        .hashtag-stats { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px; }
+        .loading { text-align: center; padding: 40px; color: var(--text-muted); }
+        .toast-msg {
+            position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+            background: #10b981; color: white; padding: 8px 16px; border-radius: 30px;
+            font-size: 12px; z-index: 200; white-space: nowrap;
+        }
+        .ripple { position: relative; overflow: hidden; }
+        .ripple span {
+            position: absolute; border-radius: 50%; background: rgba(255,255,255,0.3);
+            transform: scale(0); animation: ripple 0.6s linear; pointer-events: none;
+        }
+        @keyframes ripple { to { transform: scale(4); opacity: 0; } }
+        .footer-credit {
+            text-align: center; margin-top: 20px; padding: 12px;
+            font-size: 11px; color: var(--text-muted); border-top: 1px solid #2a2a2a;
+        }
+        .fab-container { position: fixed; bottom: 25px; right: 25px; z-index: 90; }
+        .btn-fab {
+            width: 58px; height: 58px; border-radius: 20px;
+            background: var(--text-on-dark); color: var(--bg-deep);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            border: none; cursor: pointer; transition: 0.3s;
+        }
+        .btn-fab:active { transform: scale(0.95); }
+        .refresh-icon { animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+<div class="app-frame">
+    <div class="header-area">
+        <div class="btn-icon ripple" id="btnMenu"><i class="ri-menu-3-line"></i></div>
+        <div style="font-weight:800; font-size:16px; letter-spacing:1px;">TIKTOK<span style="color:var(--text-muted);">TOOLS</span></div>
+        <div class="btn-icon ripple" id="btnRefresh"><i class="ri-refresh-line"></i></div>
+    </div>
+    <div class="content-area" id="mainContent">
+        <div class="profile-section">
+            <img src="https://files.catbox.moe/s6tjs1.jpg" class="p-img" onerror="this.src='https://placehold.co/100/ef4444/white?text=TT'">
+            <div class="p-info">
+                <h2 id="userName">TikTok Downloader</h2>
+                <p><span class="status-dot"></span> Yuss Xy • Tools</p>
+                <div class="social-bar">
+                    <a href="#" class="soc-icon ripple"><i class="ri-instagram-fill"></i></a>
+                    <a href="#" class="soc-icon ripple"><i class="ri-telegram-fill"></i></a>
+                    <a href="#" class="soc-icon ripple"><i class="ri-github-fill"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="marquee-container">
+            <div class="marquee-text">🎵 TikTok Downloader • No Watermark • Search Video • Hashtag Analytics • Gunakan dengan bijak</div>
+        </div>
+
+        <div class="tab-bar" id="tabBar">
+            <div class="tab active" data-tab="download">Download</div>
+            <div class="tab" data-tab="search">Search</div>
+            <div class="tab" data-tab="hashtag">Hashtag</div>
+        </div>
+
+        <!-- Tab Download -->
+        <div id="downloadTab" class="tab-content">
+            <div class="form-card">
+                <div class="menu-title">📥 DOWNLOAD TIKTOK</div>
+                <div class="input-group">
+                    <label><i class="ri-link"></i> URL TikTok</label>
+                    <input type="text" id="tiktokUrl" placeholder="https://vt.tiktok.com/... atau https://tiktok.com/@user/video/...">
+                </div>
+                <button class="btn-primary ripple" id="downloadBtn"><i class="ri-download-line"></i> Download</button>
+            </div>
+            <div id="downloadResult" class="result-card"></div>
+        </div>
+
+        <!-- Tab Search -->
+        <div id="searchTab" class="tab-content" style="display:none;">
+            <div class="form-card">
+                <div class="menu-title">🔍 SEARCH VIDEO</div>
+                <div class="input-group">
+                    <label><i class="ri-search-line"></i> Kata Kunci</label>
+                    <input type="text" id="searchQuery" placeholder="Cari video... contoh: Yuss">
+                </div>
+                <button class="btn-primary ripple" id="searchBtn"><i class="ri-search-line"></i> Cari</button>
+            </div>
+            <div id="searchResult" class="result-card"></div>
+        </div>
+
+        <!-- Tab Hashtag -->
+        <div id="hashtagTab" class="tab-content" style="display:none;">
+            <div class="form-card">
+                <div class="menu-title"># HASHTAG ANALYTICS</div>
+                <div class="input-group">
+                    <label><i class="ri-hashtag"></i> Nama Hashtag (tanpa #)</label>
+                    <input type="text" id="hashtagName" placeholder="Contoh: termux">
+                </div>
+                <button class="btn-primary ripple" id="hashtagBtn"><i class="ri-bar-chart-2-line"></i> Analisis</button>
+            </div>
+            <div id="hashtagResult" class="result-card"></div>
+        </div>
+
+        <div class="info-features" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px;">
+            <div class="feat-item ripple" style="background:#fff; border-radius:16px; padding:12px; text-align:center;"><i class="ri-download-line feat-icon"></i><div class="feat-text"><h5>Tanpa Watermark</h5><p>Video HD</p></div></div>
+            <div class="feat-item ripple" style="background:#fff; border-radius:16px; padding:12px; text-align:center;"><i class="ri-hashtag feat-icon"></i><div class="feat-text"><h5>Trending Hashtag</h5><p>Analytics</p></div></div>
+        </div>
+        <div class="footer-credit"><p>Created with <i class="ri-heart-fill" style="color:#ef4444;"></i> by <strong>Yuss Xy</strong></p></div>
+        <div style="height:30px;"></div>
+    </div>
+    <div class="fab-container">
+        <button class="btn-fab ripple" id="fabScrollTop"><i class="ri-arrow-up-line"></i></button>
+    </div>
+</div>
+
+<script>
+    let currentTab = 'download';
+
+    function showToast(msg, isError = false) {
+        const toast = document.createElement('div');
+        toast.className = 'toast-msg';
+        toast.style.background = isError ? '#ef4444' : '#10b981';
+        toast.innerText = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2500);
+    }
+
+    function playTick() {
+        const audio = new Audio("https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3");
+        audio.volume = 0.2;
+        audio.play().catch(()=>{});
+    }
+
+    // Tab switching
+    document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            playTick();
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            currentTab = tab.dataset.tab;
+            document.getElementById('downloadTab').style.display = currentTab === 'download' ? 'block' : 'none';
+            document.getElementById('searchTab').style.display = currentTab === 'search' ? 'block' : 'none';
+            document.getElementById('hashtagTab').style.display = currentTab === 'hashtag' ? 'block' : 'none';
+        });
+    });
+
+    // Download TikTok
+    document.getElementById('downloadBtn').addEventListener('click', async () => {
+        let url = document.getElementById('tiktokUrl').value.trim();
+        if (!url) { showToast('Masukkan URL TikTok!', true); return; }
+        document.getElementById('downloadResult').style.display = 'block';
+        document.getElementById('downloadResult').innerHTML = '<div class="loading"><i class="ri-loader-4-line spin"></i> Memproses...</div>';
+        try {
+            const encodedUrl = encodeURIComponent(url);
+            const apiUrl = `https://api-faa.my.id/faa/tiktok?url=${encodedUrl}`;
+            const response = await fetch(apiUrl);
+            const data = await response.json();
+            if (data.status && data.result) {
+                const res = data.result;
+                const videoUrl = res.data || res.alternatives?.selected || res.alternatives?.hd || res.alternatives?.sd;
+                const wmUrl = res.alternatives?.wm || res.url_wm;
+                const cover = res.cover;
+                const title = res.title || 'Video TikTok';
+                const stats = res.stats || {};
+                document.getElementById('downloadResult').innerHTML = `
+                    <div class="menu-title">🎬 Hasil Download</div>
+                    <img src="${cover}" class="video-preview" style="max-height:200px; object-fit:cover;">
+                    <div class="video-info">
+                        <p><strong>${title.substring(0, 80)}</strong></p>
+                        <p>❤️ ${stats.likes || '?'} • 👀 ${stats.views || '?'} • 💬 ${stats.comment || '?'}</p>
+                        <p>⏱️ Durasi: ${res.duration || '-'} • 👤 ${res.author?.nickname || res.author?.username || '-'}</p>
+                    </div>
+                    <div class="download-buttons">
+                        ${videoUrl ? `<a href="${videoUrl}" class="download-btn" download target="_blank"><i class="ri-video-line"></i> Tanpa WM</a>` : ''}
+                        ${wmUrl && wmUrl !== videoUrl ? `<a href="${wmUrl}" class="download-btn" download target="_blank" style="background:#6366f1;"><i class="ri-watermark-line"></i> With WM</a>` : ''}
+                    </div>
+                `;
+                showToast('Berhasil ambil video!');
+            } else {
+                document.getElementById('downloadResult').innerHTML = `<div class="loading" style="color:#ef4444;">Gagal: ${data.message || 'URL tidak valid'}</div>`;
+                showToast('Gagal download, cek URL', true);
+            }
+        } catch(e) {
+            document.getElementById('downloadResult').innerHTML = `<div class="loading" style="color:#ef4444;">Error: ${e.message}</div>`;
+            showToast('Network error', true);
+        }
+    });
+
+    // Search TikTok
+    document.getElementById('searchBtn').addEventListener('click', async () => {
+        let query = document.getElementById('searchQuery').value.trim();
+        if (!query) { showToast('Masukkan kata kunci!', true); return; }
+        document.getElementById('searchResult').style.display = 'block';
+        document.getElementById('searchResult').innerHTML = '<div class="loading"><i class="ri-loader-4-line spin"></i> Mencari...</div>';
+        try {
+            const apiUrl = `https://api-faa.my.id/faa/tiktok-search?q=${encodeURIComponent(query)}`;
+            const response = await fetch(apiUrl);
+            const data = await response.json();
+            if (data.status && Array.isArray(data.result)) {
+                if (data.result.length === 0) {
+                    document.getElementById('searchResult').innerHTML = '<div class="loading">Tidak ada hasil</div>';
+                    return;
+                }
+                let html = `<div class="menu-title">📱 Hasil Pencarian: ${query}</div>`;
+                data.result.forEach(video => {
+                    const thumb = video.cover || video.thumbnail;
+                    const urlNowm = video.url_nowm || video.video_url || video.play;
+                    html += `
+                        <div class="search-result-item">
+                            <img src="${thumb}" class="search-thumb" onerror="this.src='https://placehold.co/80/444/white?text=TT'">
+                            <div class="search-info">
+                                <h4>${video.title || 'No Title'}</h4>
+                                <div class="search-stats">
+                                    <span><i class="ri-eye-line"></i> ${video.stats?.views || '?'}</span>
+                                    <span><i class="ri-heart-line"></i> ${video.stats?.likes || '?'}</span>
+                                    <span><i class="ri-chat-line"></i> ${video.stats?.comments || '?'}</span>
+                                </div>
+                                <p style="font-size:10px;">👤 ${video.author?.nickname || video.author?.username || '-'}</p>
+                                ${urlNowm ? `<button class="btn-small" onclick="downloadVideoFromUrl('${urlNowm}')"><i class="ri-download-line"></i> Download</button>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+                document.getElementById('searchResult').innerHTML = html;
+            } else {
+                document.getElementById('searchResult').innerHTML = `<div class="loading">Gagal memuat data</div>`;
+            }
+        } catch(e) {
+            document.getElementById('searchResult').innerHTML = `<div class="loading">Error: ${e.message}</div>`;
+        }
+    });
+
+    // Hashtag Analytics
+    document.getElementById('hashtagBtn').addEventListener('click', async () => {
+        let tag = document.getElementById('hashtagName').value.trim();
+        if (!tag) { showToast('Masukkan hashtag!', true); return; }
+        if (!tag.startsWith('#')) tag = '#' + tag;
+        document.getElementById('hashtagResult').style.display = 'block';
+        document.getElementById('hashtagResult').innerHTML = '<div class="loading"><i class="ri-loader-4-line spin"></i> Analisis hashtag...</div>';
+        try {
+            const apiUrl = `https://api.nexray.eu.cc/tools/tiktokhashtags?hashtags=${encodeURIComponent(tag)}`;
+            const response = await fetch(apiUrl);
+            const data = await response.json();
+            if (data.status && data.result) {
+                const res = data.result;
+                const report = res.report || {};
+                const trending = res.trending || [];
+                const related = res.related || [];
+                let html = `<div class="menu-title">📊 Analytics: ${tag}</div>`;
+                html += `<div style="background:#2a2a2a; border-radius:16px; padding:12px; margin-bottom:16px;">
+                            <p><strong>📈 Overall Posts:</strong> ${report.overallPosts || '-'}</p>
+                            <p><strong>👁️ Overall Views:</strong> ${report.overallViews || '-'}</p>
+                            <p><strong>⚡ Views/Post:</strong> ${report.viewsPerPost || '-'}</p>
+                         </div>`;
+                if (trending.length > 0) {
+                    html += `<div class="menu-title">🔥 Trending terkait</div>`;
+                    trending.slice(0, 5).forEach(h => {
+                        if (h.hashtag) {
+                            html += `<div class="hashtag-card">
+                                        <div class="hashtag-name">${h.hashtag}</div>
+                                        <div class="hashtag-stats">
+                                            <span>📹 ${h.posts}</span>
+                                            <span>👁️ ${h.views}</span>
+                                            <span>📊 ${h.post_views}</span>
+                                        </div>
+                                     </div>`;
+                        }
+                    });
+                }
+                if (related.length > 0) {
+                    html += `<div class="menu-title">🔗 Hashtag Terkait</div>`;
+                    related.slice(0, 5).forEach(h => {
+                        if (h.hashtag && h.hashtag !== '') {
+                            html += `<div class="hashtag-card">
+                                        <div class="hashtag-name">${h.hashtag}</div>
+                                        <div class="hashtag-stats">
+                                            <span>📹 ${h.posts}</span>
+                                            <span>👁️ ${h.views}</span>
+                                        </div>
+                                     </div>`;
+                        }
+                    });
+                }
+                if (res.most_popular && res.most_popular.length) {
+                    html += `<div class="menu-title">⭐ Most Popular</div><div style="display:flex; flex-wrap:wrap; gap:8px;">`;
+                    res.most_popular.slice(0,8).forEach(h => {
+                        html += `<span style="background:#2a2a2a; padding:6px 12px; border-radius:30px; font-size:12px;">${h}</span>`;
+                    });
+                    html += `</div>`;
+                }
+                document.getElementById('hashtagResult').innerHTML = html;
+            } else {
+                document.getElementById('hashtagResult').innerHTML = `<div class="loading">Hashtag tidak ditemukan atau error API</div>`;
+            }
+        } catch(e) {
+            document.getElementById('hashtagResult').innerHTML = `<div class="loading">Error: ${e.message}</div>`;
+        }
+    });
+
+    // Fungsi global download from search
+    window.downloadVideoFromUrl = (videoUrl) => {
+        if (videoUrl) {
+            const a = document.createElement('a');
+            a.href = videoUrl;
+            a.download = 'tiktok_video.mp4';
+            a.target = '_blank';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast('Memulai download...');
+        } else {
+            showToast('URL tidak tersedia', true);
+        }
+    };
+
+    // Refresh aktif tab
+    document.getElementById('btnRefresh').addEventListener('click', () => {
+        playTick();
+        if (currentTab === 'download') {
+            document.getElementById('downloadBtn').click();
+        } else if (currentTab === 'search') {
+            document.getElementById('searchBtn').click();
+        } else if (currentTab === 'hashtag') {
+            document.getElementById('hashtagBtn').click();
+        } else {
+            location.reload();
+        }
+    });
+
+    document.getElementById('fabScrollTop').addEventListener('click', () => {
+        document.getElementById('mainContent').scrollTo({ top: 0, behavior: 'smooth' });
+        playTick();
+    });
+
+    document.getElementById('btnMenu').addEventListener('click', () => {
+        playTick();
+        alert("🎵 TikTok Tools by Yuss Xy\n\nFitur:\n- Download video tanpa watermark\n- Pencarian video berdasarkan kata kunci\n- Analisis statistik hashtag\n- Data dari API Faa & NexRay\n\nGunakan dengan bijak!");
+    });
+
+    // Ripple Effect
+    document.addEventListener('click', (e) => {
+        const rippleBtn = e.target.closest('.ripple');
+        if (rippleBtn) {
+            const rect = rippleBtn.getBoundingClientRect();
+            const size = Math.max(rippleBtn.clientWidth, rippleBtn.clientHeight);
+            const span = document.createElement('span');
+            span.style.cssText = `position:absolute; width:${size}px; height:${size}px; left:${e.clientX - rect.left - size/2}px; top:${e.clientY - rect.top - size/2}px; border-radius:50%; background:rgba(255,255,255,0.3); transform:scale(0); animation:ripple 0.6s linear; pointer-events:none;`;
+            rippleBtn.appendChild(span);
+            setTimeout(() => span.remove(), 600);
+        }
+    });
+</script>
+</body>
+</html>
